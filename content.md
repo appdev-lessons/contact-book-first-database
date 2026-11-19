@@ -538,11 +538,11 @@ Rails includes a very handy tool that saves us the trouble of `require`ing all o
 
 ```
 contact-book main % rails console
-Loading development environment (Rails 8.0.2)
+Loading development environment (Rails 8.1.4.1)
 [1] pry(main)>
 ```
 
-Notice the new prompt: `[1] pry(main)> `, and also notice that it said "Loading development environment (Rails 8.0.2)."
+Notice the new prompt: `[1] pry(main)> `, and also notice that it said "Loading development environment (Rails 8.1.4.1)."
 
 The Rails Console is very similar to IRB, but _it automatically `require`s all of the files and gems in the Rails app_. This includes gems like `activesupport`, `json`, etc, in addition to all of our own classes from the `app/models/` folder. This is a huge time saver when we're experimenting!
 
@@ -550,7 +550,7 @@ So we can right away start using `Contact` in `rails console` without having to 
 
 ```
 contact-book main % rails console
-Loading development environment (Rails 8.0.2)
+Loading development environment (Rails 8.1.4.1)
 [1] pry(main)> Contact.new
 => #<Contact:0x00007f5174607ee0>
 ```
@@ -595,7 +595,7 @@ So `exit`, start a fresh `rails c` session, and then try `Contact.count` again:
 ```
 [3] pry(main)> exit
 contact-book main % rails c
-Loading development environment (Rails 8.0.2)
+Loading development environment (Rails 8.1.4.1)
 [1] pry(main)> Contact.count
   Contact Count (14.6ms)  SELECT COUNT(*) FROM "contacts"
 => 1
@@ -628,7 +628,7 @@ and then try `Zebra.count`, you'll see an error:
 
 ```
 contact-book main % rails c
-Loading development environment (Rails 8.0.2)
+Loading development environment (Rails 8.1.4.1)
 [1] pry(main)> Zebra.count
 ActiveRecord::StatementInvalid: PG::UndefinedTable: ERROR:  relation "zebras" does not exist
 ```
@@ -981,7 +981,7 @@ There's a gem for that: the Faker gem. I use the Faker gem in almost every proje
 
 ```
 contact-book main % rails c
-Loading development environment (Rails 8.0.2)
+Loading development environment (Rails 8.1.4.1)
 [1] pry(main)> Faker::Name.first_name
 => "Neal"
 [2] pry(main)> Faker::Name.first_name
