@@ -61,13 +61,13 @@ In particular, we're going to use a very powerful and popular open-source databa
 
 - Select all that are true:
 - Structured Query Language (SQL) is the language used to interact with relational databases.
-  - Yes!
+  - Yes! An app sends instructions written in SQL, called "queries," to the database for processing.
 - SQL is only used by Ruby apps.
   - Not quite. Any app written in any language can use SQL to interact with a relational database.
 - The database is a separate app, and our Rails app connects to it when it wants to store or retrieve data.
-  - Yes!
+  - Right! Since the database is separate from the app, apps written in any language can use it.
 - The apps we build are essentially a way for users to interact with a database.
-  - Yes!
+  - Exactly. A database's interface is text, so the app that we build is its graphical user interface.
 {: .choose_all #databases_and_sql title="Databases and SQL" points="1" answer="[1,3,4]" }
 
 ## Working directly with Postgres
@@ -302,15 +302,15 @@ Notice that values for `id` and `created_at` were automatically assigned. You co
 - A "relation" is a single record from the database.
   - Not quite, that's the other way around. A relation is a _set_ of records; a single record is one row out of a relation.
 - A "relation" is a set of records from the database.
-  - Yes!
+  - Yes! The name "relational database" comes from this meaning of "relation," not from associations between records.
 - We usually think of a "relation" as a "table" in our database.
-  - Yes!
+  - Right! "Relation" is the formal term for what we've been calling a "table." That's why `\dt` printed a "List of relations."
 - Postgres is a language.
-  - Not quite. SQL is the language. Postgres is the database software that reads SQL and does what it says.
+  - SQL is the language. Postgres is the database software that we send the SQL to.
 - Postgres is a database that we interact with using the SQL language.
-  - Yes!
+  - Yes! Postgres is the database software, and commands like `CREATE TABLE` and `SELECT` are the SQL that we send to it.
 - Persistent storage allows us to permanently store database records.
-  - Yes!
+  - Exactly. We could shut down the codespace, come back tomorrow, and the row that we inserted would still be there.
 {: .choose_all #relations_and_postgres title="Relations and Postgres" points="1" answer="[2,3,5,6]" }
 
 ## Interacting with Postgres from within a Rails app
@@ -408,7 +408,7 @@ And we can see the table and data that we previously created. **So: we update th
 
 - The `config/database.yml` file in a Rails app
 - specifies which database to connect to.
-  - Yes!
+  - Yes! We edited the `url` in that file to connect our app to the `my_contact_book` database.
 - is not useful and can be deleted without any problems.
   - Not quite. Or at least, only if your app wasn't configured to connect to any database.
 {: .choose_best #config_database title="config/database.yml" points="1" answer="1" }
@@ -494,7 +494,7 @@ Notice that we named the class singularly (`Contact`), rather than plurally (`Co
 
 - Select all that are true:
 - The files in the `app/models/` folder allow us to interact with our database relations (a.k.a. "tables").
-  - Yes!
+  - Yes! Each model is a Ruby class that generates SQL for one table and turns the results into Ruby objects.
 - The `app/models/` folder contains our database software.
   - Not quite. Postgres is the database software, and it runs as a separate program. The `app/models/` folder holds the Ruby classes our app uses to _talk to_ it.
 - Our database table is called `Contacts` and our model class is also `Contacts`.
@@ -502,9 +502,9 @@ Notice that we named the class singularly (`Contact`), rather than plurally (`Co
 - Our database table is called `contacts` and our model class is called `Contacts`.
   - Half right! `contacts` is the correct table name, but the class is `Contact`. One instance of the class stands for one row, so the class name is singular.
 - Our database table is called `contacts` and our model class is called `Contact`.
-  - Yes!
+  - Right! The table name is plural, and the class name is singular, because each instance represents one row.
 - In Ruby, classes _always_ begin with an uppercase letter.
-  - Yes!
+  - Exactly. `Contact` starts with a capital letter, the same as `String` and `Integer` do.
 {: .choose_all #first_model title="First model" points="1" answer="[1,5,6]" }
 
 ### rails console
@@ -573,7 +573,7 @@ Voilà! The `Contact` class has now inherited _hundreds_ of methods that will he
 - The class on the right is greater than the class on the left.
   - Not quite. This operator means "inherit" in the case of classes.
 - The class on the left should inherit all of the methods from the class on the right.
-  - Yes!
+  - Yes! That's why `class Contact < ActiveRecord::Base` is enough to give `Contact` hundreds of methods.
 {: .choose_best #inheritance_1 title="Inheritance, 1" points="1" answer="2" }
 
 #### Reloading `rails console`
@@ -607,7 +607,7 @@ And now it works! We can see from the output that the `.count` method issues som
 - We defined it ourselves in the `Contact` class.
   - Not quite. Open `app/models/contact.rb` and look: the only thing in there is `class Contact < ActiveRecord::Base`. We never wrote a `.count` method.
 - We _inherited_ the method from the `ActiveRecord::Base` class.
-  - Yes!
+  - Right! We didn't define `.count`. It's one of the hundreds of methods that `Contact` gets from `ActiveRecord::Base`.
 {: .choose_best #inheritance_2 title="Inheritance, 2" points="1" answer="2" }
 
 ### Configuring the table name
@@ -1210,7 +1210,7 @@ Since we access the first and last elements of relations very often, there are c
 
 - `Contact.all` and `Contact.all.at(0)` return, respectively:
 - An ActiveRecord Relation (_multiple records_) and an instance of the `Contact` class (_one record_).
-  - Yes!
+  - Yes! `.all` returns a Relation, which is a lot like an `Array`, and `.at(0)` takes one `Contact` out of it.
 - An ActiveRecord Relation (_one record_) and an instance of the `Contact` class (_many records_).
   - Not quite. The parentheses are swapped: a Relation holds _multiple_ records, and an instance of `Contact` is _one_ record.
 - An instance of the `Contact` class (_multiple records_) and an ActiveRecord Relation (_one record_).
@@ -1367,7 +1367,7 @@ c.first_name
 
 - In the `rails console`, running `Contact.where({ :id => 2 }).first_name` returns:
 - A name, because `.where` returns a single record.
-  - Really? Did you try it? Re-read the previous section and give it a try.
+  - Really? Did you try it? `.where` returns a Relation even when only one record matches, and the Relation is not an individual record.
 - An error message.
   - Yes! `.where` always returns an ActiveRecord Relation (multiple records), so we need to take one record out with `.at(0)` or `.first` to get the `.first_name` of that record.
 {: .choose_best #where_returns title=".where returns..." points="1" answer="2" }
