@@ -325,13 +325,13 @@ All Rails apps come out-of-the-box with a file called `config/database.yml`. `.y
 
 Among other things, `config/database.yml` is how we tell Rails which database we want it to connect to. Currently, on Line 26, the database URL is set to:
 
-```yml{6:(8-66)}
+```yml{6:(8-72)}
 # ...
 
 development:
   <<: *default
   database: <%= Rails.application.class.module_parent_name.underscore %>_development
-  url: <%= ENV.fetch("DATABASE_URL").gsub("?", "_development?") %>
+  url: <%= ENV.fetch("DATABASE_URL", nil)&.gsub("?", "_development?") %>
 
 # ...
 ```
@@ -390,7 +390,7 @@ my_contact_book=#
 What just happened? The `rails dbconsole` command does two things for us:
 
 - It launches `psql`.
-- It automatically `\connect`s to the table specified in `config/database.yml`.
+- It automatically `\connect`s to the database specified in `config/database.yml`.
 
 Just like before, we can see what tables are in the database with `\dt`:
 
@@ -469,7 +469,7 @@ Fortunately for us, there's a wonderful Ruby gem called ActiveRecord (written by
 
 For each table that we want to interact with, we will create a Ruby class to act as a translator to that table. This Ruby class will generate SQL, send it to the database, and transform the data sent back into Ruby objects that are easy for us to work with. We refer to these classes  as "models," and we place them in the `app/models` folder.
 
-Usually, we name the Ruby class in way that matches the table name, to make it easier to know which class represents which table. In this case, let's create a class called `Contact` to deal with the `contacts` table for us.
+Usually, we name the Ruby class in a way that matches the table name, to make it easier to know which class represents which table. In this case, let's create a class called `Contact` to deal with the `contacts` table for us.
 
 <div class="alert alert-info">
 <i class="fa-solid fa-circle-info"></i> At this point, you should stop copy-pasting and instead start typing out the examples again. We very much want to build muscle memory around using ActiveRecord.
@@ -582,7 +582,7 @@ The first inherited method we'll try in `rails console` is `Contact.count`. At t
 
 ```
 [2] pry(main)> Contact.count
-NoMethodError: undefined method `count' for Contact:Class
+NoMethodError: undefined method 'count' for class Contact
 from (pry):2:in `__pry__'
 ```
 
@@ -815,7 +815,7 @@ Let's write a Ruby script that will create a few hundred rows in the contacts ta
 
 #### Custom rake tasks
 
-Rails provides a place to put Ruby scripts: the `lib/tasks` folders. Let's create a file in that folder called `i_am_lazy.rake`. Notice that the file extension is `.rake` rather than `.rb`. The contents of the file will still be a Ruby program, but these special scripts are known as "rake tasks."
+Rails provides a place to put Ruby scripts: the `lib/tasks` folder. Let's create a file in that folder called `i_am_lazy.rake`. Notice that the file extension is `.rake` rather than `.rb`. The contents of the file will still be a Ruby program, but these special scripts are known as "rake tasks."
 
 Within the file, type the following code:
 
@@ -1262,7 +1262,7 @@ What happens if you try calling a method for a column that doesn't exist? For ex
 
 ```
 [11] pry(main)> c.middle_name
-NoMethodError: undefined method `middle_name' for #<Contact id: 186, first_name: "Clyde", last_name: "Considine", date_of_birth: "1951-11-08", street_address_1: "318 Veola Manors", street_address_2: "Apt. 905", city: "North Loriannberg", state: "IN", zip: "87270", phone: "275-428-4275 x76972", notes: "Of course it is happening inside your head, Harry,...", created_at: "2023-07-29 18:49:54.894531000 +0000">
+NoMethodError: undefined method 'middle_name' for an instance of Contact
 ```
 
 #### order
@@ -1374,7 +1374,7 @@ c.first_name
 
 #### Using where with an array of criteria
 
-**Returns:** an array of records
+**Returns:** an ActiveRecord relation
 
 You can even use an `Array` in the argument to `.where`; it will then bring back the rows that match _any_ of the criteria for that column:
 
@@ -1384,7 +1384,7 @@ Contact.where({ :last_name => ["Betina", "Woods"] })
 
 #### Chaining wheres
 
-**Returns:** an array of records
+**Returns:** an ActiveRecord relation
 
 Since `.where` returns another relation, you can chain `.where`s one after the other:
 
@@ -1396,7 +1396,7 @@ This _narrows_ the search.
 
 #### where(this).or(that)
 
-**Returns:** an array of records
+**Returns:** an ActiveRecord relation
 
 You can _broaden_ the search with `.or`:
 
@@ -1408,7 +1408,7 @@ This may look a little funny. We tack `.or` onto the end of one collection, and 
 
 #### where.not(this)
 
-**Returns:** an array of records
+**Returns:** an ActiveRecord relation
 
 You can _negate_ a criteria with `.not`:
 
@@ -1498,7 +1498,7 @@ Notice that you can have multiple placeholders `?` in the SQL fragment, and the 
 That last query, for a value within a range, can also be written with a `Hash` and a `Range`:
 
 ```ruby
-Instructor.where({ :last_name => ("A".."C") })
+Contact.where({ :last_name => ("A".."C") })
 ```
 
 This is particularly handy for searching for records within a particular range of times:
@@ -1513,7 +1513,7 @@ With Ruby `Range`s, two dots means inclusive of the second value, and three dots
 
 #### limit
 
-**Returns:** an array of records
+**Returns:** an ActiveRecord relation
 
 You can limit the number of records in a collection with `.limit`:
 
@@ -1525,7 +1525,7 @@ This will return no more than 10 records.
 
 #### offset
 
-**Returns:** an array of records
+**Returns:** an ActiveRecord relation
 
 You can skip some rows in the result set with `.offset`. This is useful for e.g. retrieving the second page of records, or choosing a random record:
 
@@ -1562,6 +1562,8 @@ You can calculate the average value in a particular column within a collection w
 ```ruby
 Review.where({ :venue_id => 4 }).average(:rating)
 ```
+
+(Our `contacts` table has no numeric column to average, so this example imagines a `reviews` table with a `rating` column. It won't run in this app.)
 
 ### Challenges
 
