@@ -514,20 +514,21 @@ Let's start to experiment with the `Contact` class. Open an IRB session at a bas
 ```
 contact-book main % irb
 
-3.2.1 :001 > Contact.new
-(irb):1:in `<main>': uninitialized constant Contact (NameError)
-        from /home/student/.rvm/ruby-3.2.1/gems/irb-1.6.4/exe/irb:9:in `<top (required)>'
-        from /home/student/.rvm/ruby-3.2.1/bin/irb:25:in `load'
-        from /home/student/.rvm/ruby-3.2.1/bin/irb:25:in `<main>'
+irb(main):001> Contact.new
+(irb):1:in '<main>': uninitialized constant Contact (NameError)
+        from /home/student/.bundle/ruby/4.0.0/gems/irb-1.18.0/exe/irb:9:in '<top (required)>'
+        from /home/student/.local/share/mise/installs/ruby/4.0.10/lib/ruby/4.0.0/rubygems.rb:305:in 'Kernel#load'
+        from /home/student/.local/share/mise/installs/ruby/4.0.10/lib/ruby/4.0.0/rubygems.rb:305:in 'Gem.activate_and_load_bin_path'
+        from /home/student/.bundle/ruby/4.0.0/bin/irb:25:in '<main>'
 ```
 
 IRB can't find the `Contact` class, because we didn't `require` the file yet. Try it again after typing the following in to the `irb` terminal prompt: `require "./app/models/contact"`
 
 ```
-3.2.1 :002 > require "./app/models/contact"
- => true
-3.2.1 :003 > Contact.new
- => #<Contact:0x00007f389975b448>
+irb(main):002> require "./app/models/contact"
+=> true
+irb(main):003> Contact.new
+=> #<Contact:0x00007f389975b448>
 ```
 
 Now that we've `require`d it, we are able to use the `Contact` class in this IRB session.
